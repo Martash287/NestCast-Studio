@@ -1,0 +1,22 @@
+# Python & virtual environments
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# PyInstaller build artifacts & local portable releases (distributed via GitHub Releases)
+build/
+dist/
+release/
+
+# Local Windows shortcuts & logs (may contain local user paths)
+*.lnk
+*.log
+*.bak
+
+# IDE & OS metadata
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

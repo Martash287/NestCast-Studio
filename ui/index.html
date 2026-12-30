@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NestCast Studio</title>
+  <link rel="icon" type="image/png" href="/icon.png" />
+  <link rel="shortcut icon" href="/favicon.ico" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" id="brandIcon" aria-hidden="true">
+          <img src="/icon.png" alt="NestCast Studio" width="40" height="40" />
+        </div>
+        <div class="brand-text">
+          <h1>NestCast Studio</h1>
+          <span class="subtitle" data-i18n="subtitle">Windows-Audio an Google Nest &amp; Echo · Auto Acoustic Engine</span>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="status-pill" id="globalStatusPill">
+          <span class="status-dot"></span>
+          <span id="globalStatusText">Bereit</span>
+        </div>
+
+        <button class="icon-btn" id="openCalBtn" title="Raum-Kalibrierung &amp; Millisekunden-Sync per Smartphone-Mikrofon">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+            <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+            <line x1="12" y1="19" x2="12" y2="23"/>
+            <line x1="8" y1="23" x2="16" y2="23"/>
+          </svg>
+          <span data-i18n="calBtn">Kalibrieren</span>
+        </button>
+
+        <button class="icon-btn" id="firewallBadgeBtn" title="Windows Firewall Status">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          </svg>
+          <span id="firewallBadgeLabel">Firewall</span>
+        </button>
+
+        <button class="icon-btn" id="langToggleBtn" title="Sprache wechseln / Switch language">
+          <span id="langLabel">DE</span>
+        </button>
+
+        <button class="icon-btn" id="openSettingsBtn" title="Einstellungen">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main 2-Column Workspace -->
+    <main class="workspace">
+      <!-- LEFT COLUMN: Visualizer / Broadcast + Speakers & Auto Acoustic Engine -->
+      <section class="col-left">
+        <!-- Live Audio Monitor & Broadcast Control -->
+        <div class="card hero-card">
+          <div class="card-header">
+            <div class="card-title-group">
+              <span class="eyebrow" data-i18n="monitorEyebrow">LIVE AUDIO-MONITOR</span>
+              <span class="signal-badge" id="signalBadge">STILLE</span>
+            </div>
+            <button class="chip-btn" id="previewBtn" type="button">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+              </svg>
+              <span id="previewBtnLabel" data-i18n="previewStart">Pegel testen</span>
+            </button>
+          </div>
+
+          <!-- Canvas Spectrum + Stereo VU -->
+          <div class="visualizer-wrap">
+            <canvas id="spectrumCanvas" width="600" height="128"></canvas>
+            <div class="vu-meters">
+              <div class="vu-row">
+                <span class="vu-label">L</span>
+                <div class="vu-track">
+                  <div class="vu-fill" id="vuLeftFill"></div>
+                  <div class="vu-peak" id="vuLeftPeak"></div>
+                </div>
+              </div>
+              <div class="vu-row">
+                <span class="vu-label">R</span>
+                <div class="vu-track">
+                  <div class="vu-fill" id="vuRightFill"></div>
+                  <div class="vu-peak" id="vuRightPeak"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Primary Stream Action + Live Telemetry -->
+          <div class="broadcast-footer">
+            <button class="primary-cta" id="streamToggleBtn" type="button">
+              <span class="cta-icon" id="ctaIcon">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+                  <polygon points="6 4 20 12 6 20 6 4"/>
+                </svg>
+              </span>
+              <span class="cta-text" id="ctaText" data-i18n="startStreaming">Streaming starten</span>
+            </button>
+
+            <div class="metrics-strip">
+              <div class="metric">
+                <span class="metric-label" data-i18n="metricFormat">FORMAT</span>
+                <span class="metric-value" id="metricFormat">OPUS · 120 ms</span>
+              </div>
+              <div class="metric">
+                <span class="metric-label" data-i18n="metricBitrate">DATENRATE</span>
+                <span class="metric-value mono" id="metricBitrate">0 kbps</span>
+              </div>
+              <div class="metric">
+                <span class="metric-label" data-i18n="metricClients">CLIENTS</span>
+                <span class="metric-value mono" id="metricClients">0</span>
+              </div>
+              <div class="metric">
+                <span class="metric-label" data-i18n="metricTime">LAUFZEIT</span>
+                <span class="metric-value mono" id="metricTime">00:00</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Master Volume Fader + Windows Volume Sync -->
+          <div class="master-bar">
+            <button type="button" class="mute-btn master-mute-btn" id="masterMuteBtn" title="Master Stumm">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+              </svg>
+            </button>
+            <span class="master-label" data-i18n="masterLabel">MASTER</span>
+            <input type="range" id="masterVolSlider" min="0" max="100" value="75" class="range-slider master-slider" />
+            <span class="mono master-val" id="masterVolValue">75%</span>
+            <button type="button" class="chip-btn win-link-btn" id="winLinkBtn" title="Master-Regler mit Windows-Lautstärke verknüpfen">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+                <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+              </svg>
+              <span data-i18n="winSyncBtn">Windows-Sync</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Discovered Speakers & Auto Acoustic Engine -->
+        <div class="card speakers-card">
+          <div class="card-header">
+            <div class="card-title-group">
+              <h2 data-i18n="speakersTitle">Lautsprecher &amp; Acoustic Engine</h2>
+              <span class="count-pill" id="speakerCount">0</span>
+            </div>
+            <div class="header-btns">
+              <button class="chip-btn bt-add-btn" id="toggleLocalBtn" type="button" title="Amazon Echo Show 5 oder Bluetooth-Lautsprecher hinzufügen">
+                <span>+ Echo / BT</span>
+              </button>
+              <button class="chip-btn" id="toggleManualBtn" type="button">
+                <span>+ IP</span>
+              </button>
+              <button class="chip-btn" id="rescanBtn" type="button">
+                <svg class="spin-target" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="23 4 23 10 17 10"/>
+                  <polyline points="1 20 1 14 7 14"/>
+                  <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
+                </svg>
+                <span data-i18n="rescan">Neu suchen</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Hardware-Driven Auto Acoustic Engine Strip -->
+          <div class="engine-bar" id="acousticEngineBar">
+            <div class="engine-top">
+              <div class="engine-title-wrap">
+                <span class="engine-badge" id="engineBadge">ACOUSTIC ENGINE</span>
+                <span class="engine-summary" id="engineSummaryText">Erkenne Lautsprecher-Hardware...</span>
+              </div>
+              <button type="button" class="engine-toggle-btn active" id="engineToggleBtn" title="Zwischen automatischer Hardware-Klangoptimierung und unverändertem Rohsignal umschalten">
+                <span class="engine-dot"></span>
+                <span id="engineToggleLabel">Auto-DSP Aktiv</span>
+              </button>
+            </div>
+            <div class="engine-chips" id="engineChips">
+              <span class="engine-chip mono" id="chipPiston">Membranfläche: –</span>
+              <span class="engine-chip mono" id="chipAtsr">ATSR Virtual Bass</span>
+              <span class="engine-chip mono" id="chipLoudness">ISO-226: +0.0 dB</span>
+              <span class="engine-chip mono" id="chipCoupling">Coupling: 0.0 dB</span>
+              <span class="engine-chip mono" id="chipLimiter">Anti-Limiter: 0.0 dB</span>
+            </div>
+          </div>
+
+          <!-- Inline Bluetooth / Echo Show 5 / Local Speaker Picker -->
+          <div class="local-picker-box hidden" id="localSpeakerPanel">
+            <div class="local-picker-top">
+              <strong>Bluetooth / Echo Show 5 hinzufügen</strong>
+              <div class="sp-action-btns">
+                <button type="button" class="chip-btn" id="openBtSettingsBtn">Windows Bluetooth öffnen</button>
+                <button type="button" class="icon-btn-sm" id="refreshLocalOutputsBtn" title="Ausgabegeräte aktualisieren">↻</button>
+              </div>
+            </div>
+            <p class="helper-text" style="margin-top:0">
+              Sage <em>„Alexa, Bluetooth koppeln“</em>, verbinde den Echo Show 5 in Windows (Stereo-Profil wählen, nicht Hands-Free) — die Acoustic Engine erkennt den 42-mm-Treiber automatisch:
+            </p>
+            <form class="manual-form" id="localSpeakerForm" style="margin-bottom:0">
+              <select id="localOutputSelect" class="select-input" style="flex:1.8"></select>
+              <input type="text" id="localCustomName" placeholder="Anzeigename (z. B. Echo Show 5)" style="flex:1" />
+              <button type="submit" class="btn-small-primary">Hinzufügen</button>
+            </form>
+          </div>
+
+          <!-- Inline Manual Speaker Form -->
+          <form class="manual-form hidden" id="manualSpeakerForm">
+            <input type="text" id="manualHost" placeholder="IP-Adresse (z.B. 192.168.178.42)" required />
+            <input type="text" id="manualName" placeholder="Name (optional)" />
+            <input type="number" id="manualPort" value="8009" min="1" max="65535" class="port-input" />
+            <button type="submit" class="btn-small-primary" data-i18n="add">Hinzufügen</button>
+          </form>
+
+          <!-- Speaker List -->
+          <div class="speaker-list" id="speakerList">
+            <div class="empty-state" id="speakerEmptyState">
+              <div class="radar-ring"></div>
+              <p class="empty-title" data-i18n="searchingTitle">Suche nach Google Nest &amp; Chromecast im WLAN...</p>
+              <p class="empty-sub" data-i18n="searchingSub">Stelle sicher, dass PC und Lautsprecher im selben Netzwerk sind oder füge eine IP manuell hinzu.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT COLUMN: Source, Codec, Firewall & Activity -->
+      <section class="col-right">
+        <!-- Audio Source Card -->
+        <div class="card">
+          <div class="card-header">
+            <h2 data-i18n="sourceTitle">Audioquelle (Windows)</h2>
+            <button class="icon-btn-sm" id="refreshDevicesBtn" title="Audiogeräte aktualisieren">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="23 4 23 10 17 10"/>
+                <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+              </svg>
+            </button>
+          </div>
+
+          <label class="field-label" for="audioDeviceSelect" data-i18n="captureDeviceLabel">Aufnahmegerät (WASAPI Loopback)</label>
+          <select id="audioDeviceSelect" class="select-input"></select>
+          <p class="helper-text" data-i18n="sourceHint">
+            WASAPI-Loopback greift den gesamten PC-Ton direkt und ohne virtuelle Treiber ab.
+          </p>
+
+          <div class="slider-block">
+            <div class="slider-header">
+              <label for="gainSlider" data-i18n="gainLabel">Verstärkung (Software-Gain)</label>
+              <span class="mono value-tag" id="gainValue">100%</span>
+            </div>
+            <input type="range" id="gainSlider" min="0" max="200" step="5" value="100" class="range-slider" />
+            <div class="slider-scale">
+              <span>0%</span>
+              <span>100% (Neutral)</span>
+              <span>200% (Soft-Limiter)</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Stream Format & Quality Card -->
+        <div class="card">
+          <div class="card-header">
+            <h2 data-i18n="qualityTitle">Stream-Modus &amp; Latenz</h2>
+          </div>
+
+          <div class="format-stack">
+            <button type="button" class="format-option format-hero active" data-format="cast_udp" id="fmtUdpBtn">
+              <div class="format-head">
+                <strong>Cast UDP · Opus</strong>
+                <span class="tag-emerald" data-i18n="ultraLowTag">~0,15 s Latenz · Empfohlen</span>
+              </div>
+              <span class="format-desc" data-i18n="udpDesc">Natives Google Cast Mirroring (UDP/RTP) · Sofortige Reaktion · Keine Firewall-Regel nötig</span>
+            </button>
+
+            <div class="format-grid">
+              <button type="button" class="format-option" data-format="wav" id="fmtWavBtn">
+                <div class="format-head">
+                  <strong>WAV HTTP</strong>
+                  <span class="tag-slate" data-i18n="groupsTag">Gruppen</span>
+                </div>
+                <span class="format-desc" data-i18n="wavDesc">Unkomprimiert 48 kHz · Für Lautsprechergruppen (~3–8 s Puffer)</span>
+              </button>
+
+              <button type="button" class="format-option" data-format="mp3" id="fmtMp3Btn">
+                <div class="format-head">
+                  <strong>MP3 HTTP</strong>
+                  <span class="tag-slate" data-i18n="compatTag">Universell</span>
+                </div>
+                <span class="format-desc" data-i18n="mp3Desc">Geringe WLAN-Last · Fallback für ältere Cast-Geräte</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Ultra-Low-Latency Cast UDP Options -->
+          <div class="udp-options" id="udpOptionsRow">
+            <div class="slider-block compact">
+              <div class="slider-header">
+                <label for="targetDelaySlider" data-i18n="targetDelayLabel">Ziel-Latenz (Empfänger-Puffer)</label>
+                <span class="mono value-tag" id="targetDelayVal">120 ms</span>
+              </div>
+              <input type="range" id="targetDelaySlider" min="0" max="400" step="20" value="120" class="range-slider" />
+              <div class="slider-scale">
+                <span>0 ms (Ultra)</span>
+                <span>120 ms (Optimal)</span>
+                <span>400 ms (Stabil)</span>
+              </div>
+            </div>
+
+            <div class="bitrate-row">
+              <span class="field-label" data-i18n="opusBitrateLabel">Opus-Qualität</span>
+              <div class="pill-group" id="opusBitrateGroup">
+                <button type="button" class="pill-opt active" data-opus="128000">128k</button>
+                <button type="button" class="pill-opt" data-opus="192000">192k</button>
+                <button type="button" class="pill-opt" data-opus="256000">256k</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="bitrate-row hidden" id="mp3BitrateRow">
+            <span class="field-label" data-i18n="bitrateLabel">MP3-Bitrate</span>
+            <div class="pill-group" id="bitrateGroup">
+              <button type="button" class="pill-opt" data-br="128">128k</button>
+              <button type="button" class="pill-opt" data-br="192">192k</button>
+              <button type="button" class="pill-opt" data-br="256">256k</button>
+              <button type="button" class="pill-opt active" data-br="320">320k</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Firewall / Network Quick Bar + Activity Log -->
+        <div class="card log-card">
+          <div class="card-header">
+            <h2 data-i18n="activityTitle">Netzwerk &amp; Protokoll</h2>
+            <span class="mono lan-chip" id="lanIpChip">LAN: ...</span>
+          </div>
+
+          <div class="firewall-banner hidden" id="firewallBanner">
+            <div class="fw-text">
+              <strong data-i18n="fwTitle">Firewall-Hinweis</strong>
+              <span data-i18n="fwDesc">Falls dein Nest-Lautsprecher stumm bleibt, gib den Streaming-Port im privaten WLAN frei.</span>
+            </div>
+            <button type="button" class="btn-small-amber" id="addFirewallBtn" data-i18n="fwButton">Port freigeben</button>
+          </div>
+
+          <div class="log-box" id="logBox"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal-backdrop hidden" id="settingsModal">
+    <div class="modal-dialog" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <h3 data-i18n="settingsTitle">Einstellungen</h3>
+        <button class="icon-btn-sm" id="closeSettingsBtn" aria-label="Schließen">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="field-label" for="bindIpSelect" data-i18n="networkAdapterLabel">Netzwerk-Schnittstelle (LAN-IP)</label>
+          <select id="bindIpSelect" class="select-input"></select>
+          <p class="helper-text" data-i18n="networkAdapterHint">„Automatisch“ ermittelt per Windows-Routingtabelle exakt die LAN-IP zum jeweiligen Nest-Lautsprecher (auch mit VPN/WSL).</p>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="field-label" for="portInput" data-i18n="portLabel">Streaming-Port (TCP)</label>
+            <input type="number" id="portInput" class="text-input" min="1024" max="65535" value="8787" />
+            <p class="helper-text" data-i18n="portHint">Änderung nach Neustart aktiv.</p>
+          </div>
+
+          <div class="form-group">
+            <label class="field-label" for="prerollSlider">
+              <span data-i18n="prerollLabel">Pre-Roll Puffer</span>: <span class="mono" id="prerollVal">80 ms</span>
+            </label>
+            <input type="range" id="prerollSlider" min="0" max="600" step="20" value="80" class="range-slider" />
+            <p class="helper-text" data-i18n="prerollHint">Initialer Datenstoß für schnelleres Anlaufen (nur HTTP-Modus).</p>
+          </div>
+        </div>
+
+        <label class="toggle-row">
+          <input type="checkbox" id="minimizeTrayCheckbox" checked />
+          <span data-i18n="minimizeTrayLabel">Beim Schließen während des Streamings in die Taskleiste minimieren</span>
+        </label>
+
+        <label class="toggle-row">
+          <input type="checkbox" id="autoCompensateCheckbox" checked />
+          <span data-i18n="autoCompensateLabel">Loopback-Pegelkompensation bei Windows-Sync (verhindert doppeltes Leiserwerden)</span>
+        </label>
+
+        <div class="privacy-box">
+          <strong data-i18n="privacyTitle">100 % Lokal &amp; Sicher</strong>
+          <p data-i18n="privacyDesc">Keine Cloud, keine Lizenz-Server, keine Telemetrie, keine Kernel-Treiber. Die Steueroberfläche akzeptiert ausschließlich Verbindungen von localhost (127.0.0.1).</p>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="chip-btn" id="cancelSettingsBtn" data-i18n="cancel">Abbrechen</button>
+        <button type="button" class="btn-small-primary" id="saveSettingsBtn" data-i18n="save">Speichern</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Room Calibration & Millisecond Auto-Sync Modal -->
+  <div class="modal-backdrop hidden" id="calModal">
+    <div class="modal-dialog modal-wide" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <h3>Raum-Kalibrierung &amp; Auto-Sync (Acoustic Engine)</h3>
+        <button class="icon-btn-sm" id="closeCalBtn" aria-label="Schließen">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="cal-mic-grid">
+          <div class="qr-box">
+            <div id="calQrSvg" class="qr-svg"></div>
+            <div class="mono qr-url" id="calPhoneUrl">https://...</div>
+            <p class="helper-text">Mit Smartphone-Kamera scannen (bei lokalem HTTPS-Hinweis auf „Erweitert → Weiter“ tippen) &amp; Handy auf Kopfhöhe platzieren.</p>
+          </div>
+          <div class="cal-controls-col">
+            <div class="phone-status-box" id="phoneStatusBox">
+              <span class="status-dot"></span>
+              <span id="phoneStatusText">Warte auf Smartphone-Mikrofon...</span>
+              <span class="mono" id="phoneDbVal"></span>
+            </div>
+
+            <div class="form-group">
+              <label class="field-label" for="calMicSource">Messmikrofon-Quelle</label>
+              <select id="calMicSource" class="select-input">
+                <option value="phone">Smartphone-Mikrofon (Kopfposition via QR-Code)</option>
+                <option value="windows">Windows-Mikrofon (lokal am PC)</option>
+              </select>
+            </div>
+
+            <div class="form-group hidden" id="winMicSelectWrap">
+              <label class="field-label" for="calWinMicSelect">Windows-Mikrofon wählen</label>
+              <select id="calWinMicSelect" class="select-input"></select>
+            </div>
+
+            <div class="cal-btn-row">
+              <button type="button" class="chip-btn" id="calWalkaroundBtn">Sound-Check</button>
+              <button type="button" class="btn-small-primary" id="calRunAutoBtn">Auto-Kalibrierung starten</button>
+              <button type="button" class="chip-btn" id="calResetBtn" title="Raum-Korrekturwerte löschen und reine Hardware-Profile nutzen">Reset</button>
+            </div>
+            <div class="cal-live-banner hidden" id="calLiveBanner"></div>
+            <p class="helper-text">Misst die exakte Laufzeit (ms) inkl. Bluetooth-Versatz (Echo Show 5 ↔ Nest Mini), Lautstärke-Balance und Raum-Akustik und speist die Korrektur direkt in die Acoustic Engine ein.</p>
+          </div>
+        </div>
+        <div class="cal-results hidden" id="calResultsBox"></div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="chip-btn" id="closeCalFooterBtn">Schließen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast hidden" id="toast"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
